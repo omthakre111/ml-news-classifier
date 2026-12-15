@@ -1,5 +1,6 @@
 from datasets import load_dataset,concatenate_datasets
 from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import TfidfVectorizer
 
 dataset=load_dataset("SetFit/bbc-news")
 print(dataset)
@@ -55,3 +56,21 @@ print(y_train.value_counts(normalize=True))
 
 print("\nTesting distribution:")
 print(y_test.value_counts(normalize=True))
+
+tfidf=TfidfVectorizer()
+X_train_tfidf=tfidf.fit_transform(X_train)
+X_test_tfidf=tfidf.transform(X_test)
+
+print("Training matrix:", X_train_tfidf.shape)
+print("Testing matrix:", X_test_tfidf.shape)
+
+print("Vocabulary size :", len(tfidf.get_feature_names_out()) )
+
+words=tfidf.get_feature_names_out()
+print("First 30 words",words[:30])
+
+rows,coloumns=X_train_tfidf.shape
+total_elements=rows*coloumns
+sparsity=1-(X_train_tfidf.nnz/total_elements)
+print(words[10000:10030])
+print("Sparsity :",sparsity *100, "%")
