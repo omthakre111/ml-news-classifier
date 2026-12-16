@@ -1,6 +1,10 @@
 from datasets import load_dataset,concatenate_datasets
 from sklearn.model_selection import train_test_split
 from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.dummy import DummyClassifier
+from sklearn.metrics import accuracy_score
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
 
 dataset=load_dataset("SetFit/bbc-news")
 print(dataset)
@@ -74,3 +78,69 @@ total_elements=rows*coloumns
 sparsity=1-(X_train_tfidf.nnz/total_elements)
 print(words[10000:10030])
 print("Sparsity :",sparsity *100, "%")
+
+baseline= DummyClassifier(strategy="most_frequent")
+baseline.fit(X_train_tfidf,y_train)
+baseline_predicitons = baseline.predict(X_test_tfidf)
+print("Baseline Accuracy:",accuracy_score(y_test,baseline_predicitons))
+
+
+model= LogisticRegression(max_iter=1000)
+model.fit(X_train_tfidf,y_train)
+print("Classes:", model.classes_)
+print("Weights shape:",model.coef_.shape)
+print("Intercept shape:",model.intercept_.shape)
+
+new_article = [
+    "The Indian cricket team won the championship "
+    "after an outstanding performance in the final match."
+]
+
+new_article_tfidf= tfidf.transform(new_article)
+print(new_article_tfidf.shape)
+
+prediction = model.predict(new_article_tfidf)
+
+print("Predicted category:", prediction[0])
+probabilities = model.predict_proba(new_article_tfidf)
+
+print(model.classes_)
+print(probabilities.round(3))
+
+pipeline =Pipeline([
+    ("tfidf",TfidfVectorizer()),
+    ("classifier",LogisticRegression(max_iter=1000))
+])
+
+pipeline.fit(X_train,y_train)
+new_article = [
+    "The Indian cricket team won the championship."
+]
+
+prediction= pipeline.predict(new_article)
+print("Predicted Category:",prediction[0])
+test_predictions =pipeline.predict(X_test)
+
+print(test_predictions[:10])
+print("Total predicitons:", len(test_predictions))
+
+model_accuracy= accuracy_score(y_test,test_predictions)
+print("Model accuracy :",model_accuracy)
+
+baseline_accuracy= accuracy_score(y_test,baseline_predicitons)
+print("Baseline accuracy:", baseline_accuracy * 100, "%")
+print("Model accuracy:", model_accuracy * 100, "%")
+
+#count of unequal predictions
+cntintcorrect=0
+cntcorrect=0
+for actual,predicted in zip(y_test,test_predictions):
+    if actual!=predicted:
+        cntintcorrect+=1
+    else:
+        cntcorrect+=1
+
+print("incorrect predicitions",cntintcorrect)
+print("correct predicitions",cntcorrect)
+print("total predictions:",cntintcorrect+cntcorrect)
+
