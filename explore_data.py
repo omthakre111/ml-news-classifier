@@ -5,6 +5,12 @@ from sklearn.dummy import DummyClassifier
 from sklearn.metrics import accuracy_score
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
+from sklearn.metrics import classification_report
+from sklearn.metrics import f1_score
+from sklearn.metrics import confusion_matrix
+import matplotlib.pyplot as plt
+import seaborn as sns
+import pandas as pd
 
 dataset=load_dataset("SetFit/bbc-news")
 print(dataset)
@@ -143,4 +149,76 @@ for actual,predicted in zip(y_test,test_predictions):
 print("incorrect predicitions",cntintcorrect)
 print("correct predicitions",cntcorrect)
 print("total predictions:",cntintcorrect+cntcorrect)
+
+print(classification_report(y_test, test_predictions))
+
+macro_f1=f1_score(y_test,test_predictions,average="macro")
+weighted_f1 = f1_score(y_test, test_predictions, average="weighted")
+
+print("Macro F1:", macro_f1)
+print("Weighted F1:", weighted_f1)
+categories=pipeline.classes_
+
+cm= confusion_matrix(
+    y_test,
+    test_predictions,
+    labels=categories
+)
+
+print("categories",categories)
+print("Confusion matrix")
+print(cm)
+
+plt.figure(figsize=(8, 6))
+
+sns.heatmap(
+    cm,
+    annot=True,
+    fmt="d",
+    cmap="Blues",
+    xticklabels=categories,
+    yticklabels=categories
+)
+
+plt.xlabel("Predicted category")
+plt.ylabel("Actual category")
+plt.title("News Classifier - Confusion Matrix")
+
+plt.tight_layout()
+plt.savefig("confusion_matrix.png", dpi=150, bbox_inches="tight")
+plt.show()
+
+results = pd.DataFrame({
+    "article": X_test,
+    "actual": y_test,
+    "predicted": test_predictions
+})
+
+print(results.head())
+
+wrong_predictions = results[
+    results["actual"] != results["predicted"]
+]
+
+print(wrong_predictions)
+print("Total errors:", len(wrong_predictions))
+
+print(wrong_predictions["actual"].value_counts())
+
+wrong_probabilities= pipeline.predict_proba(wrong_predictions["article"])
+print(wrong_probabilities.round(3))
+print(wrong_probabilities.shape)
+
+print(pipeline.classes_)
+
+
+
+
+for i in range(0,len(wrong_predictions)):
+    print("Actual:",wrong_predictions.iloc[i]["actual"])
+    print("Predicted:",wrong_predictions.iloc[i]["predicted"])
+    print("Article",wrong_predictions.iloc[i]["article"][:300])
+    print("Probabilities",wrong_probabilities[i].round(3))
+    print(" ")
+
 
