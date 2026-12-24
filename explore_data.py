@@ -11,6 +11,7 @@ from sklearn.metrics import confusion_matrix
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
+import joblib
 
 dataset=load_dataset("SetFit/bbc-news")
 print(dataset)
@@ -221,4 +222,116 @@ for i in range(0,len(wrong_predictions)):
     print("Probabilities",wrong_probabilities[i].round(3))
     print(" ")
 
+#sample articles
+sample_articles = [
+    "OpenAI released a new generative AI model capable of processing images and text.",
 
+    "The central bank reduced interest rates as inflation slowed.",
+
+    "India won the cricket championship after an impressive batting performance.",
+
+    "The government introduced a new bill in parliament following negotiations with opposition parties.",
+
+    "Netflix announced a new film featuring several award-winning actors."
+]
+
+sample_pred=pipeline.predict(sample_articles)
+for i in range(0,len(sample_pred)):
+    print(sample_articles[i]+"  " +sample_pred[i])
+
+recent_articles = [
+    {
+        "text": """A major Xbox outage which left some gamers unable to sign in to their Xbox Live account and play digital games has now been resolved.
+
+According to outage tracker Downdetector, thousands of people reported problems with the service from 1030 GMT on Tuesday - particularly with launching games and logging in.
+
+"Sign-in and other online services have now recovered. Thank you for your patience today, and we're sorry for the disruption," said Xbox support said in its latest update on X.
+
+"Any chance you can let us play the games we own offline," one gamer posted after the initial disruption, highlighting how such issues can leave players locked out of digital-only titles like GTA 6.
+
+Xbox's status page previously said there was a major outage in the account and profile section of its services.
+
+"You may not be able to sign-in to your Xbox profile, may be disconnected while signed in, or have other related problems," it said.
+
+"Features that require sign-in like most games, apps and social activity won't be available".
+
+It is unclear what caused the disruption.
+""", "expected": "tech"
+    },
+    {
+        "text": """The UK government borrowed less than forecast in November, official figures show.
+
+Net borrowing - the difference between tax receipts and government spending - reached £8.7bn, the Office for National Statistics said, which is lower than the same month last year.
+
+It is better than economists and the Office for Budget Responsibility (OBR) predicted but it is mainly because of a change in the way that the government accounts for student loans. Other data shows the government paid £8.1bn in interest on its debt, a record figure for November.
+
+Meanwhile, UK economic growth between July and September was revised down from 0.7% to 0.6%, mainly because of declining activity in the construction sector.
+
+The OBR, an independent watchdog which produces forecasts based on the government's tax and spending plans, had expected net borrowing to reach £9.2bn in November, while economists predicted more than £10bn.
+
+But an accounting technicality linked to student loans means net borrowing figures were flattered to the tune of £5.9bn.""",
+        "expected": "business"
+    },
+    {
+        "text": """Jake Fraser-McGurk hit the fastest Big Bash League century with a stunning 32-ball knock in Melbourne Renegades' win over the Sydney Sixers.
+
+The opener finished with 136 off just 50 balls in the Renegades' 228-9, including 12 fours and 11 sixes.
+
+He comfortably broke the previous record of 39 balls which was achieved by both Craig Simmons and Mitchell Owen, while Glenn Maxwell, Josh Brown and Steve Smith all have 41-ball tons in the league.
+
+Though he has been considered as one of Australia's brightest young T20 talents over the past few years, the 24-year-old has struggled for consistency in his international career so far, including a difficult series against England last month where he scored 50 runs in four innings.
+
+But this was a timely reminder of his destructive potential, as he admitted that his first T20 century was a relief after that series.
+
+"Yeah, I'm pumped, it was a huge monkey off the back," Fraser-McGurk said.
+
+"There has been a fair bit in the media about my form for Australia teams and how I keep getting selected. But it just shows how much faith the Renegades have had in me and I am very appreciative of that.
+
+"It's nice to start off the season well, I feel like I can play with freedom now. I couldn't be happier or more relieved."
+
+Fraser-McGurk was unfazed by losing his opening partner Josh Brown to the first ball of the game, responding by whacking his second ball for six and then taking 21 off the second over with number three Harry Dixon.""",
+        "expected": "sport"
+    },
+    {
+        "text": """PasIsrael's new Prime Minister Gadi Eisenkot is in Florida meeting US President Donald Trump for the first time since taking power 12 days ago.
+
+It comes amid heightened tension in the Middle East, with possible further strikes against Iran top of the agenda. Like Trump, Eisenkot appears less eager than his predecessor Benjamin Netanyahu to quickly resume attacks.
+
+But the new PM made clear ahead of the visit that there would be no change in policy in general towards Iran.
+
+"My uncompromising position for decades has been that Iran must not possess nuclear weapons," he said, "and we will do everything in our power to prevent Iran from acquiring nuclear and unconventional weapons."
+
+The two leaders are also expected to discuss how to move forward with Trump's 20-point peace plan for Gaza.
+
+Eisenkot has previously insisted reconstruction there cannot begin until Hamas has been disarmed, and has ruled out withdrawing troops in the foreseeable future - steps that are cornerstones of Trump's plan.
+
+Since Eisenkot took office, around 50 Palestinians, including women and children, have been killed in Israeli attacks, according to health officials in Gaza.""",
+        "expected": "politics"
+    },
+    {
+        "text": """Disney has allowed all cinemas to show Avengers: Doomsday's post-credits scene, not just venues screening the movie in its premium format, following a backlash from fans.
+
+The post-credits scene is a much-anticipated part of Marvel films, but when Doomsday was released last week many viewers were angered to discover it was only included on screens branded as Disney's Infinity Vision.
+
+Infinity Vision is Disney's alternative to Imax, for bigger screens with higher picture and sound quality, but it isn't available in all cinemas and tickets can cost extra.
+
+One fan wrote online: "The amount of goodwill they have thrown away with one monumentally dumb decision is palpable."
+
+""",
+        "expected": "entertainment"
+    }
+]
+
+texts = [article["text"] for article in recent_articles]
+
+predictions=pipeline.predict(texts)
+for i in range (0,len(recent_articles)):
+    print("expected :", recent_articles[i]["expected"])
+    print("predicted",predictions[i])
+    print("-"*40)
+print(pipeline.predict(["India wins the cricket championship."]))
+joblib.dump(pipeline,"news_model.joblib")
+
+print("model saved successfully")
+
+   
