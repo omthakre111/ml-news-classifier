@@ -1,0 +1,41 @@
+body {
+    background-color: #f0f4f8;
+    font-family: Arial, sans-serif;
+}
+
+h1{
+    color:navy;
+    text-align: center;
+
+}
+
+h2{
+    color:red;
+    text-align:center;
+}
+p{
+    color:green;
+}
+
+#classifyBtn{
+    background-color: navy;
+    color:white;
+    padding:10px 20px;
+    border: none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+#article{
+    width:80%;
+    padding :10px;
+    font-size:16px;
+    border: 1px solid rgb(152, 150, 150);
+    border-radius:5px;
+
+}
+#result{
+    color:green;
+    font-size:20px;
+    font-weight:bold;
+}
