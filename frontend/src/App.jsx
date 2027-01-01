@@ -1,4 +1,9 @@
+
+
+
+
 import { useState } from "react";
+import "./App.css";
 
 function App() {
     const [category, setCategory] = useState("");
@@ -60,8 +65,11 @@ function App() {
     }
 
     return (
-        <div>
+        <div className="container">
             <h1>NewsScope</h1>
+            <p className="subtitle">
+            Machine Learning News Article Classifier
+            </p>
 
             <textarea
                 rows={10}
@@ -71,19 +79,27 @@ function App() {
                 }
                 disabled={loading}
             />
-            <p>Characters: {article.length}</p>
+            <p className="character-count">Characters: {article.length}</p>
 
             <br />
-
-            <button onClick={handleClassify} disabled={loading}>
+            <div className="button-group">
+            <button className="button primary-button" onClick={handleClassify} disabled={loading}>
                 {loading ? "Classifying...": "Classify"}
             </button>
             {/* <button onClick={()=> setCategory("tech")}>tech</button>
             <p>Predicted category: {category}</p> */}
-            {category && <p>Predicted category: {category}</p>}
-            {error && <p>{error}</p>}
-            <button onClick={handleClear} disabled={loading}>
-                {loading? "wait to clear clear":"clear"}</button>
+            
+            <button className="button secondary-button" onClick={handleClear} disabled={loading}>
+                {loading? "wait to clear clear":"clear"}</button></div>
+                {category && (
+    <div className="result">
+        <p>Predicted category</p>
+        <span className={'category-badge ${category}'}>
+            {category}
+        </span>
+    </div>
+)}
+            {error && <p className="error">{error}</p>}
         </div>
     );
 }
