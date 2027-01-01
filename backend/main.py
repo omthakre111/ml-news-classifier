@@ -3,14 +3,16 @@ from pathlib import Path
 from pydantic import BaseModel
 import joblib
 from fastapi.middleware.cors import CORSMiddleware
-
+import os
 app=FastAPI(title="News Classifier API")
+allowed_origins = os.getenv(
+    "ALLOWED_ORIGINS",
+    "http://localhost:5173,http://127.0.0.1:5173"
+).split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
-    ],
+    allow_origins=allowed_origins,
     allow_methods=["POST"],
     allow_headers=["Content-Type"]
 )
